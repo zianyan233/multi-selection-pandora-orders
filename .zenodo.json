@@ -1,0 +1,23 @@
+{
+  "title": "Unbounded Backup Identities and Logarithmic Inspection Menus in Multi-Selection Pandora Search",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "publication_date": "2026-12-08",
+  "creators": [
+    {
+      "name": "Wang, Yuanhongde",
+      "orcid": "0009-0002-0915-1481"
+    }
+  ],
+  "description": "Preprint and exact verification materials for multi-selection Pandora's box with nonobligatory inspection. For every n >= 3, an explicit rational n-box instance forces every optimal policy to claim n - 1 distinct boxes closed across its branches and requires exactly ceil(log2 n) global inspection orders in a smallest optimal menu. Also gives exact policy-class separations, a four-box minimax ratio of 509633437/513515137 for two global orders, sharp r/h budget and fixed-reserve constants, and a 0 infimum for fixed nonadaptive inspection sets. The manuscript is licensed under CC BY 4.0 and the verification code under MIT.",
+  "license": "cc-by-4.0",
+  "access_right": "open",
+  "keywords": [
+    "Pandora's box",
+    "nonobligatory inspection",
+    "multiple selections",
+    "inspection orders",
+    "cs.GT",
+    "cs.DS"
+  ]
+}

@@ -1,0 +1,15 @@
+STATUS=VERIFIED
+BRANCH=main
+PYTHON_VERIFY_DIFF=EXIT_0
+LATEX_PDF_PAGES=15
+LATEX_ERRORS=0
+LATEX_WARNINGS=0
+LEAN_COMPILER=Lean 4.36.0 + Mathlib (-DwarningAsError=true)
+LEAN_EXIT=0
+LEAN_FILE=lean/EndToEnd.lean
+LEAN_LINES=8032
+LEAN_THEOREMS_AUDITED=130
+LEAN_CUSTOM_AXIOMS=0
+LEAN_SORRY_OR_ADMIT=0
+LEAN_ALLOWED_AXIOMS=propext,Classical.choice,Quot.sound
+SCOPE_LIMITS=Lean formalizes Sections 1-7b (model, Bellman theorems, budget r/h, fixed-reserve r/h, fixed-sample 0 infimum, 1/2 and 1-2*exp(-2) lower bounds, 30/31 O_1 and 8/9 committing upper bounds); four-box minimax (509633437/513515137) and unbounded-family certificates (m in {1,3,4,6}) are verified in scripts/verify.py; asymptotic unbounded-family proofs and complexity remarks are in paper/main.tex (see lean/END_TO_END_AUDIT.md).

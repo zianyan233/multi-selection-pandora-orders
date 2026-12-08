@@ -1,0 +1,460 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.0in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[hidelinks,hyperfootnotes=false]{hyperref}
+\hypersetup{
+  pdftitle={Unbounded Backup Identities and Logarithmic Inspection Menus in Multi-Selection Pandora Search},
+  pdfauthor={Yuanhongde Wang},
+  pdfkeywords={Pandora's box, nonobligatory inspection, multiple selections, inspection orders, closed claims}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\pos}[1]{(#1)^+}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Bin}{\operatorname{Bin}}
+\newcommand{\OPT}{\mathrm{OPT}}
+
+\raggedbottom
+
+\title{Unbounded Backup Identities and Logarithmic Inspection Menus\\in Multi-Selection Pandora Search}
+\author{Yuanhongde Wang\thanks{Generative AI assisted in drafting the manuscript, developing the proofs, and preparing the Python and Lean verification code. Exact rational certificates are reproduced by the accompanying Python verifier, and end-to-end formal proofs of the model, structural bounds, and finite witnesses are verified in Lean~4.}\\[2pt]
+\small\href{https://orcid.org/0009-0002-0915-1481}{ORCID 0009-0002-0915-1481}}
+\date{December 8, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In single-selection Pandora search with nonobligatory inspection, Beyhaghi and Cai proved that an optimal policy needs only two globally fixed inspection orders with a single transition between them. Beyhaghi, Han, and Luqman recently extended the nonobligatory model to $k$ selections with at most $h=\hat{k}$ unopened (closed) claims, establishing a PTAS for full closed budgets, prefix-dependent optimality for $h=1$, and structural separations including a three-backup phenomenon. We resolve the global inspection-order and backup-identity structure of the multi-selection problem. For every $n\ge 3$, we construct an explicit rational $n$-box instance on which every optimal policy (including privately randomized ones) must claim $n-1$ distinct boxes closed across its execution branches, for both $(k,h)=(2,1)$ and $(k,h)=(2,2)$. On this same family, the minimum number of globally fixed permutations in a menu attaining the optimum is exactly $\lceil\log_2 n\rceil$, even with unlimited adaptive switching among their first live boxes; for forward-only sequential phases, the minimum lies between $\lceil\log_2 n\rceil$ and $\lceil\log_2 n\rceil+2$. Free deterministic padding lifts both unbounded lower bounds to every $k\ge 2$ and $1\le h\le k$. On four boxes at $(k,h)=(2,2)$, we establish an exact minimax ratio of $509633437/513515137 \approx 0.992441$ for two global orders (and two-head menus) over all signal probability laws, certified by primal--dual linear programming. We further prove sharp worst-case ratios across restricted policy classes: $r/h$ for both $r$-claim adaptive policies ($V_r/V_h$) and policies with $r\le h/2$ predesignated closed reserves ($1/2$ at $(2,2)$), $0$ for ex~ante fixed inspection sets with adaptive final selection, and $[1-2e^{-2}, 30/31]$ and $[1-2e^{-2}, 8/9]$ for one global order and committing policies at $(2,2)$. Finally, we note that exact threshold decision is $\mathrm{NP}$-hard for every fixed $k\ge 2$ and $1\le h\le k$ and lies in $\mathrm{PSPACE}$, while explaining why our logarithmic order lower bound rules out constant-menu $\mathrm{NP}$ certificates.
+\end{abstract}
+
+\section{Introduction and Model}
+
+In Weitzman's classical Pandora's box problem~\cite{weitzman1979}, a searcher faces $n$ independent boxes with costly inspections and must inspect a box before selecting it. Doval~\cite{doval2018} introduced Pandora's problem with \emph{nonobligatory inspection} (PNOI), where a box may be claimed \emph{closed} (unopened) for its prior mean at stopping. For single selection ($k=1$), Fu, Li, and Liu~\cite{fuliliu2023} proved $\mathrm{NP}$-hardness and designed a PTAS, while Beyhaghi and Cai~\cite{beyhaghicai2023} proved $\mathrm{NP}$-membership and a sharp structural characterization: an optimal policy always exists using at most two globally fixed inspection orders, transitioning at most once from the first order to the second, and committing policies achieve at least $4/5$ of the optimum.
+
+Beyhaghi, Han, and Luqman~\cite{bhl2026} (hereafter BHL26) generalized PNOI to $k$ selections with a budget $h=\hat{k}\le k$ on the number of closed claims. They established a PTAS for full closed budgets $h=k$, a committing guarantee of $1 - e^{-k} k^k / k!$ (building on Chawla, Christou, and Dang~\cite{chawlachristoudang2025} and Yan~\cite{yan2011}), and several structural separations for $k\ge 2$: prefix dependence of optimal orders, separation between hard and flatness thresholds, a jump of two phase levels, an instance forcing three distinct backup identities across branches, and an algorithm attaining $V_1$ by recomputing the inspection order whenever the prefix changes~\cite[Section~4]{bhl2026}.
+
+This paper quantifies how severely global order structure and restricted policy classes separate from the adaptive optimum when $k\ge 2$. Table~\ref{tab:summary} summarizes the policy-class ratios proved in this work at $(k,h)=(2,2)$.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}
+\caption{Worst-case ratio of restricted expected net utility to the unrestricted optimum $V_2$ at $(k,h)=(2,2)$ over positive-optimum instances.}
+\label{tab:summary}
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Restricted policy class at $(k,h)=(2,2)$ & Ratio to $V_2$ & Status \\
+\midrule
+At most one closed claim ($V_1$), adaptive & $1/2$ & Exact and attained (Thm.~\ref{thm:budget}) \\
+One predesignated closed reserve & $1/2$ & Exact and attained (Thm.~\ref{thm:reserve}) \\
+One globally fixed order ($O_1$), adaptive stop & $[1-2e^{-2},\,30/31]$ & Lower bound, limiting upper bound \\
+Two globally fixed orders ($O_2$), one switch & $[1-2e^{-2},\,\tfrac{509633437}{513515137}]$ & Lower bound, 4-box minimax \\
+Committing policy (BHL26 Def.~3.32) & $[1-2e^{-2},\,8/9]$ & Lower bound, limiting upper bound \\
+Ex~ante fixed inspection set & $0$ & Exact infimum (Thm.~\ref{thm:fixed-sample}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Formal Model and Policy Classes}
+
+An instance consists of $n$ independent nonnegative prizes $v_1,\dots,v_n$ with explicitly listed finite supports, nonnegative inspection costs $c_1,\dots,c_n\ge 0$, a selection limit $k\ge 1$, and a closed-claim budget $0\le h\le k$. Write $\mu_i=\E[v_i]$ for the prior mean of box~$i$. Inspecting box~$i$ incurs cost~$c_i$ and reveals~$v_i$. At stopping, the policy selects a set $S_{\mathrm{open}}$ of inspected boxes and a set $S_{\mathrm{closed}}$ of unopened boxes such that $|S_{\mathrm{closed}}|\le h$ and $|S_{\mathrm{open}}|+|S_{\mathrm{closed}}|\le k$. The objective is the expected sum of the actual selected prizes minus all incurred inspection costs. Conditional on the observed history, selecting an unopened box~$i$ contributes~$\mu_i$ in expectation. For bit-complexity remarks, all probabilities, prizes, and costs are binary-encoded rationals.
+
+For any finite multiset $S$ of nonnegative numbers, let $T_k(S)$ denote the nonincreasing tuple of its $k$ largest elements after zero-padding to length~$k$, and let $\sum T_k(S)$ denote their sum. By BHL26 Observation~4.1, closed claims may be deferred to stopping without loss of optimality. Thus, an adaptive Bellman state is a pair $(U,a)$, where $U\subseteq [n]$ is the untouched (unopened) set and $a\in \mathbb{R}_{\ge 0}^k$ records the top-$k$ prizes observed so far (initially $a=(0,\dots,0)$). Write $S_h(U,a)$ for the stopping value $\sum T_k\big(a \cup \{\mu_i : i\in B\}\big)$, where $B\subseteq U$ consists of the $\min(h,|U|)$ largest means in~$U$. For any value function $F$ on states and any $i\in U$, define the one-step inspection operator
+\[
+Q_i[F](U,a) \;=\; -c_i + \sum_{v\in \supp(v_i)} \Prob(v_i=v)\, F\big(U\setminus\{i\},\, T_k(a\cup\{v\})\big).
+\]
+The unrestricted optimum $V_h(U,a)$ satisfies the Bellman equation
+\[
+V_h(U,a) \;=\; \max\Big(S_h(U,a),\; \max_{i\in U} Q_i[V_h](U,a)\Big),
+\]
+with terminal condition $V_h(\varnothing,a)=\sum_{j=1}^k a_j$. We write $W = V_0$ for the obligatory-inspection optimum ($h=0$).
+
+We evaluate the following restricted policy classes, all permitting arbitrary private randomization over choices within the class unless otherwise noted:
+\begin{itemize}
+\item \textbf{Fixed single order ($O_1$).} Fixes a permutation $\pi$ of $[n]$ at the root. At every state $(U,a)$ with $U\neq\varnothing$, letting $i_\pi(U)$ be the first element of $\pi$ in~$U$, the policy either stops with value $S_h(U,a)$ or inspects $i_\pi(U)$. Its deterministic optimum satisfies $F_\pi(U,a)=\max(S_h(U,a),\, Q_{i_\pi(U)}[F_\pi](U,a))$.
+\item \textbf{Two global orders ($O_2$).} Fixes two permutations $(\pi,\rho)$ at the root. Starting in phase~$\pi$, at any state $(U,a)$ it may stop, inspect $i_\pi(U)$, or switch permanently to phase~$\rho$ (even at the root). Stopping and terminal closed-claim identities remain fully adaptive in both phases. Its optimum satisfies $F_{\pi\rho}(U,a)=\max(F_\rho(U,a),\, Q_{i_\pi(U)}[F_{\pi\rho}](U,a))$. Any partial list ending in stopping or switching is covered by extending its tail; these definitions implement literal orders without jumping over a live box and revisiting it later in the same order.
+\item \textbf{Menu of $r$ global permutations.} Fixes a tuple $(\pi_1,\dots,\pi_r)$ of permutations at the root. At every state $(U,a)$ with $U\neq\varnothing$, the policy may stop or inspect any box in the set of current heads $\{i_{\pi_j}(U) : 1\le j\le r\}$, with unlimited switching between heads.
+\item \textbf{Forward-only $r$ phases.} Fixes a sequence $(\pi_1,\dots,\pi_r)$ of permutations at the root. In phase~$j$, the policy may stop, inspect $i_{\pi_j}(U)$, or advance permanently to phase~$j+1$ (passing immediately through any number of phases without inspecting).
+\item \textbf{Predesignated $r$-reserve policies.} Fixes a subset $R\subseteq [n]$ of size at most~$r$ before search; boxes in~$R$ are permanently designated closed-only (supplying outside means $\mu_i$ at stopping, provided $|R|\le h$) and boxes in $[n]\setminus R$ are searched in an obligatory-inspection policy ($h=0$), possibly restricted to a single obligatory order.
+\item \textbf{Committing policies (BHL26 Def.~3.32).} Designates each box ex~ante as either inspect-only ($I$) or closed-only ($C=[n]\setminus I$), then runs an optimal adaptive policy on~$I$ without claiming any uninspected box in~$I$ and selecting up to $k$ prizes from opened boxes in~$I$ together with at most~$h$ closed boxes in~$C$.
+\item \textbf{Fixed nonadaptive inspection sets.} Fixes a subset $M\subseteq [n]$ (or distribution over subsets) before observing any outcome, pays $\sum_{i\in M} c_i$, observes $\{v_i : i\in M\}$, and then selects adaptively up to $k$ prizes including at most $h$ unopened boxes from $[n]\setminus M$.
+\end{itemize}
+
+For each class, induction on $|U|$ verifies that the Bellman recurrence captures the maximum expected utility over deterministic policies in the class, and randomized mixtures are convex combinations bounded by that maximum.
+
+\subsection{Reservation Values and Capped Loss}
+
+For box~$i$, its reservation value $\sigma_i$ (as in Weitzman~\cite{weitzman1979} and BHL26 Section~2.3) is the unique solution to $\E[\pos{v_i - \sigma_i}] = c_i$ when $c_i>0$ (taking $\sigma_i = \max\supp(v_i)$ when $c_i=0$ and allowing $\sigma_i < 0$ if $c_i > \mu_i$). Let $\kappa_i = \min(v_i,\sigma_i)$ denote the capped prize. By Weitzman's reservation theorem (BHL26 Fact~2.1), the obligatory-inspection optimum from state $(U,a)$ equals
+\begin{equation}\label{eq:weitzman}
+W(U,a) \;=\; \E\Big[\sum T_k\big(a \cup \{\kappa_i : i\in U\}\big)\Big].
+\end{equation}
+Notice that for any state $(U,a)$ and any box $i\in U$, forcing an inspection of~$i$ and then following $W$ incurs a nonnegative loss relative to $W(U,a)$: letting $T$ be the $k$-th largest element of $a \cup \{\kappa_j : j\in U\setminus\{i\}\}$ (zero-padded to length~$k$), replacing $\kappa_i$ by $v_i$ and subtracting $c_i$ yields
+\begin{align}
+D_i(U,a) \;&:=\; W(U,a) - Q_i[W](U,a) \nonumber\\
+\;&=\; c_i + \E\big[\pos{\kappa_i - T} - \pos{v_i - T}\big] \nonumber\\
+\;&=\; \E\big[\pos{v_i - \sigma_i} + \pos{\kappa_i - T} - \pos{v_i - T}\big]. \label{eq:loss-general}
+\end{align}
+When $v_i$ is supported on $\{0, H_i\}$ with $H_i \ge \max(\sigma_i, T)$ whenever $v_i = H_i$ (and $\sigma_i \ge 0$), the integrand vanishes when $v_i=0$ and equals $(\sigma_i - T) + (H_i - \sigma_i) - (H_i - T) = 0$ when $T \le \sigma_i$, or $(T - \sigma_i)$ when $T > \sigma_i$. Hence in that two-point regime with probability $p_i=\Prob(v_i=H_i)$,
+\begin{equation}\label{eq:loss-two-point}
+D_i(U,a) \;=\; p_i\,\E\big[\pos{T - \sigma_i}\big] \;\ge\; 0.
+\end{equation}
+
+As an exact calibration against BHL26, our rational evaluator reproduces BHL26 Example~4.3 (unique optimal first boxes $1,2,3$ at outside states $(0,0)$, $(1,0)$, $(99/20,0)$) and Example~4.5 at state $(2/5,0)$ (exact values $541223/100000$ for $h=2$ and $135259/25000$ for $h=1$).
+
+\section{Unbounded Backup Identities and Logarithmic Inspection Menus}
+
+We now construct our main parametric family and prove that no constant number of backup identities or global inspection orders can suffice for exact optimality.
+
+\begin{theorem}\label{thm:unbounded}
+Fix any integer $m\ge 1$. There is an explicit rational instance on $n=m+2$ boxes such that for both $(k,h)=(2,1)$ and $(k,h)=(2,2)$:
+\begin{enumerate}
+\item Every optimal policy (including any privately randomized optimal policy) claims each of the $m+1=n-1$ nonsignal boxes closed with positive probability across its branches. Moreover, $n-1$ distinct backup identities is sharp for every $n\ge 3$ at both budgets.
+\item The minimum number of globally fixed permutations in a menu attaining $V_h$ is exactly $\lceil \log_2 n\rceil$, even with unlimited switching between their first still-unopened boxes.
+\item If phases must be used in a predetermined forward-only sequence, the minimum number of phases attaining $V_h$ lies between $\lceil\log_2 n\rceil$ and $\lceil\log_2 n\rceil + 2$.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Construction}
+
+Fix $m\ge 1$. The instance has $m$ indexed two-point boxes $1,\dots,m$, a further two-point box $L$ (indexed as $m+1$ in natural order), and a signal box $S$ (indexed as $m+2$), all mutually independent.
+\begin{itemize}
+\item Box $L$ has cost $c_L = 1/4$ and pays $H_L = 7/2$ with probability $p_L = 1/10$ and $0$ otherwise. Its reservation value solves $p_L(H_L-\sigma_L)=c_L$, giving $\sigma_L = 1$, and its mean is $\mu_L = 7/20$.
+\item For each $i\in \{1,\dots,m\}$, set
+\[
+t_i = \frac{i}{8(m+1)},\quad p_i = \frac{t_i}{1+t_i},\quad q_i = 1-p_i = \frac{1}{1+t_i},\quad \sigma_i = 3 - \frac{i}{m+1},
+\]
+\[
+A_i = \frac{1}{4} + p_L(t_i - 2t_i^2),\qquad c_i = \frac{q_i A_i}{1-p_L},\qquad H_i = \sigma_i + \frac{c_i}{p_i}.
+\]
+Box~$i$ costs $c_i$ and pays $H_i$ with probability $p_i$ and $0$ otherwise.
+\item The signal box $S$ costs $c_S=0$ and pays $x_j = 2 - 4t_j$ for $j=1,\dots,m$ and $x_{m+1}=2$, each with probability $1/(m+1)$.
+\end{itemize}
+
+\begin{lemma}\label{lem:params}
+For every $m\ge 1$ and $i\in\{1,\dots,m\}$, all parameters are strictly positive rationals satisfying:
+\begin{enumerate}
+\item $2 < \sigma_m < \dots < \sigma_1 < 3$, $\sigma_L = 1$, and $p_i(H_i - \sigma_i) = c_i$ with $H_i > 3$ and $H_L = 7/2 > 3$.
+\item Every nonsignal mean satisfies $\mu_i < 1$ and $\mu_L = 7/20 < 1$.
+\item Every signal value $x_j$ satisfies $3/2 < x_1 < \dots < x_m < x_{m+1} = 2$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Since $0 < t_i \le m/(8(m+1)) < 1/8$, we have $p_i = t_i/(1+t_i) < 1/9$ and $t_i - 2t_i^2 = t_i(1-2t_i) > 0$, so $1/4 < A_i < 1/4 + \frac{1}{10}\cdot \frac{1}{8} = 21/80$ and $c_i > 0$. By construction $p_i(H_i - \sigma_i) = c_i$ and $c_i/p_i = A_i/((1-p_L)t_i) > \frac{1/4}{(9/10)(1/8)} = 20/9 > 2$, while $\sigma_i = 3 - i/(m+1) \in (2,3)$, so $H_i > 4 > 3$. Moreover, $\mu_i = p_i H_i = p_i\sigma_i + c_i < \frac{1}{9}\cdot 3 + \frac{10}{9}\cdot \frac{21}{80} = \frac{1}{3} + \frac{7}{24} = \frac{5}{8} < 1$. Finally, $x_j = 2 - 4t_j \in (3/2, 2)$ strictly increases in $j$ up to $x_{m+1}=2$.
+\end{proof}
+
+\subsection{Forcing \texorpdfstring{$m+1$}{m+1} Distinct Closed Claims}
+
+Consider the subproblem on the $m+1$ nonsignal boxes $R = \{1,\dots,m,L\}$ started from outside state $(x,0)$ with $x\in \{x_1,\dots,x_{m+1}\}$ and $k=2$.
+
+\begin{lemma}\label{lem:structure-sub}
+From state $(U,(x,0))$ with $U\subseteq R$ and $x\in(3/2,2]$, for both $h=1$ and $h=2$:
+\begin{enumerate}
+\item If $|U|\ge 2$, immediate stopping is strictly suboptimal.
+\item If $|U|=1$, claiming the sole remaining box~$b$ closed strictly beats inspecting~$b$ by $c_b > 0$.
+\item Whenever any box in $R$ yields its positive prize $H_i > 3$, two observed prizes exceed every unopened mean, so the optimal continuation equals the obligatory-inspection value $W$.
+\end{enumerate}
+Consequently, every deterministic optimal policy on $(R,(x,0))$ inspects through $|R|-1 = m$ boxes along the all-zero observation history and claims the last remaining box closed.
+\end{lemma}
+\begin{proof}
+When $|U|\ge 2$, let $b\in U$ maximize $\mu_j$ over $j\in U$, and pick $i\in U\setminus\{b\}$. Immediate stopping earns $S_h(U,(x,0)) = x + \mu_b$ (since $x > 3/2 > 1 > \mu_j$ for all $j\in R$, so at most one closed box can enter the top two). Inspecting~$i$ and stopping immediately afterward with $b$ claimed closed gains
+\[
+-c_i + p_i(x + H_i) + (1-p_i)(x + \mu_b) - (x + \mu_b) \;=\; p_i(H_i - \mu_b) - c_i \;=\; p_i(\sigma_i - \mu_b) \;>\; 0,
+\]
+because $\sigma_i \ge \sigma_L = 1 > \mu_b$ by Lemma~\ref{lem:params}. When $|U|=1$ with $U=\{b\}$, stopping yields $x+\mu_b$ whereas inspecting~$b$ yields $-c_b + p_b(x+H_b) + (1-p_b)x = x + \mu_b - c_b$. Once a positive prize $H_i > 3$ is observed, the top-two vector becomes $(H_i, x)$ with $x > 3/2 > \max_{j\in R}\mu_j$, so no closed claim can ever displace either slot; hence $V_h = W$ thereafter.
+\end{proof}
+
+Now let $Q = \prod_{j=1}^m q_j$. For any fixed ordering $\pi$ of $R$ followed along the all-zero nonsignal history, let $b$ be its final box. Since every positive prize jumps to $W$, telescoping $D_i = W - Q_i[W]$ from \eqref{eq:loss-two-point} along the prefix before~$b$ gives the exact premium of that ordering over $W(R,(x,0))$:
+\begin{equation}\label{eq:telescope}
+\text{Value}(\pi) - W(R,(x,0)) \;=\; \Big(\prod_{i\neq b} q_i\Big) c_b \;-\; \sum_{i\neq b} \Big(\prod_{j \text{ before } i} q_j\Big) D_i(U_i, (x,0)),
+\end{equation}
+where $U_i$ is the set of remaining boxes when $i$ is inspected along the all-zero history. Note that at any step $i\in U_i$, every $H_j > 3 > \max(x, \sigma_j)$ and $H_j \ge \sigma_i$, so \eqref{eq:loss-two-point} applies verbatim to every box in~$R$ (including $L$).
+
+\begin{lemma}\label{lem:premiums}
+Fix $x\in\{x_1,\dots,x_{m+1}\}$. For each $b\in R$, the maximum value attainable over all policies on $(R,(x,0))$ that claim $b$ closed on the all-zero history equals $W(R,(x,0)) + \Delta_b(x)$, where:
+\begin{enumerate}
+\item $\Delta_L(x) = Q c_L = Q/4$, attained whenever the indexed boxes $1,\dots,m$ are opened in decreasing reservation order (i.e., increasing index $1,2,\dots,m$) along the all-zero history.
+\item For $b\in\{1,\dots,m\}$,
+\[
+\Delta_b(x) \;=\; Q\left(\frac{(1-p_L)c_b}{q_b} - \frac{p_L p_b}{q_b}(x-1)\right) \;=\; Q\left(\frac{1}{4} + p_L\big((2-x)t_b - 2t_b^2\big)\right),
+\]
+attained if and only if $L$ is the last box inspected before $b$, and every indexed $i>b$ precedes every indexed $j>i$ along the all-zero history.
+\end{enumerate}
+Consequently:
+\begin{itemize}
+\item When $x = x_j$ ($1\le j\le m$), $\Delta_b(x_j) = Q\big(\frac{1}{4} + 2p_L t_j^2 - 2p_L(t_b - t_j)^2\big)$ is uniquely maximized at $b=j$ (and strictly exceeds $\Delta_L(x_j)=Q/4$).
+\item When $x = x_{m+1} = 2$, $\Delta_b(2) = Q(\frac{1}{4} - 2p_L t_b^2) < Q/4 = \Delta_L(2)$ for all $b\in\{1,\dots,m\}$, so $b=L$ is uniquely optimal.
+\end{itemize}
+\end{lemma}
+\begin{proof}
+Suppose $b=L$ is last. Every $D_i \ge 0$ by \eqref{eq:loss-two-point}, so $\text{Value}(\pi)-W \le Q c_L$. Opening $1,2,\dots,m$ in order leaves only higher-indexed (lower-$\sigma$) boxes plus $L$ (with $\sigma_L=1 < \sigma_i$) and outside $x \le 2 < \sigma_i$; thus $T \le \max(x, \sigma_{i+1}) < \sigma_i$, giving $D_i=0$ for all $i=1,\dots,m$ and attaining $Q c_L$.
+
+Now suppose $b\in\{1,\dots,m\}$ is last. The terminal premium weighted by the reach probability is $\frac{Q(1-p_L)}{q_b} c_b$. At the step where $L$ is inspected along the all-zero history, box~$b$ is still live and unopened, and at least one other box is absent or live; the reach probability of this inspection is $\prod_{j \text{ before } L} q_j \ge Q/q_b$, with equality if and only if $L$ is the last inspection before~$b$ (since $q_j < 1$ for all $j\in\{1,\dots,m\}$). When $L$ is inspected, $T$ is the second-largest of $x$ and $\{\kappa_j : j\in U_L\setminus\{L\}\}$, which includes $\kappa_b$. Whenever $v_b = H_b$, we have $\kappa_b = \sigma_b > 2 \ge x$, so $T \ge x > 1 = \sigma_L$. Hence $D_L(U_L,(x,0)) \ge p_L p_b (x-1) > 0$. Combining this with $D_i \ge 0$ for all $i\neq b,L$ yields
+\[
+\text{Value}(\pi) - W(R,(x,0)) \;\le\; Q\left(\frac{(1-p_L)c_b}{q_b} - \frac{p_L p_b}{q_b}(x-1)\right).
+\]
+Substituting $(1-p_L)c_b/q_b = A_b = \frac{1}{4}+p_L(t_b - 2t_b^2)$ and $p_b/q_b = t_b$ simplifies the parenthesis to $\frac{1}{4} + p_L((2-x)t_b - 2t_b^2)$.
+
+For equality, $L$ must be inspected last before $b$ (so reach probability equals $Q/q_b$), and every indexed $i\neq b$ must satisfy $D_i = 0$ at its inspection. Notice that $\sigma_i \in (2,3)$, $x\le 2$, and $\sigma_L=1$. Thus $D_i = p_i\E[\pos{T-\sigma_i}] = 0$ if and only if $T \le \sigma_i$ with probability~$1$, which holds if and only if $U_i$ contains at most one indexed box $u$ with $\sigma_u > \sigma_i$ (i.e., $u < i$). Since $b$ remains in $U_i$ throughout, for $i > b$ we already have $b < i$ in $U_i$; therefore no other $j > b$ with $j < i$ can remain in $U_i$ when $i$ is inspected! Equivalently, every indexed $i>b$ must be opened before every indexed $j>i$ (whereas indexed boxes below $b$ may precede or follow one another arbitrarily before $i>b$ is reached, as long as all indexed boxes precede $L$). Conversely, any ordering satisfying these conditions has $D_i=0$ for all $i\neq b,L$ and $D_L = p_L p_b(x-1)$ at reach probability $Q/q_b$, attaining $\Delta_b(x)$.
+
+Finally, at $x = x_j = 2 - 4t_j$ ($1\le j\le m$), we have $(2-x_j)t_b - 2t_b^2 = 4t_j t_b - 2t_b^2 = 2t_j^2 - 2(t_b - t_j)^2$, uniquely maximized at $b=j$ with $\Delta_j(x_j) = Q(\frac{1}{4}+2p_L t_j^2) > Q/4 = \Delta_L(x_j)$. At $x=2$, $\Delta_b(2) = Q(\frac{1}{4}-2p_L t_b^2) < Q/4 = \Delta_L(2)$ for every $b$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:unbounded}]
+\textbf{(1) Unbounded backup identities.}
+Consider any policy at the root $(R\cup\{S\}, (0,0))$. Front-loading the free inspection of $S$ (holding its observed value $x$ until the simulated policy requests $S$, and stopping if it selects $S$ closed at $x$ by using the true $x$ instead of $\mu_S$, which preserves expectation by conditional expectation) shows that $V_h$ equals $\frac{1}{m+1}\sum_{j=1}^{m+1} V_h(R,(x_j,0))$. By Lemma~\ref{lem:structure-sub} and Lemma~\ref{lem:premiums}, if a policy does not open $S$ first, any nonsignal first box $b\in\{1,\dots,m\}$ cannot achieve the unique optimum when $S=x_b$ (which requires claiming $b$ closed at the end of the all-zero history), opening $L$ first cannot achieve the unique optimum when $S=2$ (which requires claiming $L$ closed), and stopping at the root is strictly worse than opening $S$ first and stopping. Hence every optimal deterministic policy must inspect $S$ first, and by Lemma~\ref{lem:premiums} must claim $j$ closed on the all-zero history after $S=x_j$ for each $j=1,\dots,m+1$ (each occurring with probability $\frac{1}{m+1}\prod_{i\neq j}(1-p_i) > 0$). Conditioning on private coins extends this to every privately randomized optimal policy.
+
+To see that $n-1$ is sharp for every $n\ge 3$ and $h\in\{1,2\}$, take any deterministic optimal policy on any $n$-box instance. If it opens some box~$i_0$ at the root, $i_0$ is already open on every branch and cannot be claimed closed, leaving at most $n-1$ identities. If it stops at the root, it claims at most $h\le 2\le n-1$ boxes closed.
+
+\textbf{(2) Exact logarithmic menu lower and upper bounds.}
+Identify $L$ with index $m+1$. Suppose a menu $(\pi_1,\dots,\pi_r)$ of $r$ global permutations attains $V_h$. Every branch used by the menu has zero loss, so on every realization the menu inspects $S$ first and simulates an optimal continuation on $R$ for each $x_b$ ($1\le b\le m+1$). By Lemma~\ref{lem:premiums}, for each $b\in\{1,\dots,m\}$ on the all-zero history after $S=x_b$, every index $i>b$ precedes every index $j>i$ and precedes $L=m+1$. Let $\tilde{\pi}_\ell$ be the permutation of $R=\{1,\dots,m+1\}$ obtained by deleting $S$ from $\pi_\ell$. For each $i\in\{1,\dots,m+1\}$, define
+\[
+S_i \;=\; \{\ell\in [r] : i \text{ precedes every } u > i \text{ in } \tilde{\pi}_\ell\}.
+\]
+We claim that $S_1,\dots,S_{m+1}$ are nonempty and pairwise distinct:
+\begin{itemize}
+\item \emph{Pairwise distinct:} For $1\le b < i \le m+1$, consider the all-zero history after $S=x_b$ at the node right before index~$i$ is inspected. At this node, box~$b$ is still unopened (it is the terminal closed claim), and every index $u > i$ is also unopened (by Lemma~\ref{lem:premiums}, since $i > b$ precedes every $u > i$, and if $i=m+1=L$ there is no $u>i$). Whichever menu permutation $\pi_\ell$ provides $i$ as its first live box at this node must place $i$ before every $u > i$ and before $b$ in $\tilde{\pi}_\ell$. Thus $\ell \in S_i$ and $\ell \notin S_b$.
+\item \emph{Nonempty:} For every $i\ge 2$, taking $b=1<i$ above yields $\ell\in S_i\neq\varnothing$. For $i=1$, consider $b=2$: if $m=1$, $R=\{1,2\}$ and on $S=x_2$ the policy opens $1$ and claims $2$, so the permutation supplying $1$ puts $1$ before $2$, hence lies in $S_1$. If $m\ge 2$, on $S=x_2$ at the root of $R$, every indexed $j>2$ must come after $1$ (if $j$ opened first, both $1$ and $2$ would remain live with $\sigma_1 > \sigma_2 > \sigma_j$, giving $D_j>0$ by \eqref{eq:loss-two-point}), and $L=m+1$ must be last; hence box~$1$ must be opened first among $R$, so the permutation supplying~$1$ lies in $S_1$.
+\end{itemize}
+Since a set of size $r$ has only $2^r - 1$ nonempty subsets, $2^r - 1 \ge m+1$, i.e., $r \ge \lceil\log_2(m+2)\rceil = \lceil\log_2 n\rceil$.
+
+Conversely, let $r = \lceil\log_2(m+2)\rceil$. Represent each $i\in\{1,\dots,m+1\}$ by its nonzero $r$-bit binary expansion. For each bit position $\beta\in\{0,\dots,r-1\}$, form a global permutation $\pi_\beta$ starting with $S$, followed by all $i\in\{1,\dots,m+1\}$ having bit~$\beta$ equal to~$1$ in increasing order, followed by the remaining $i\in\{1,\dots,m+1\}$ in increasing order. After $S=x_b$:
+\begin{itemize}
+\item Along the all-zero history, the attaining strategy opens the smallest live index $i\in R\setminus\{b\}$ (stopping to claim $L$ if $b=L$ and all $1,\dots,m$ have failed). If $i < b$, any set bit $\beta$ of $i$ places $i$ in the first block of $\pi_\beta$ ahead of all other live indices $\ge i$, so $\pi_\beta$ exposes $i$. If $i > b$, then $i$ cannot be bitwise dominated by $b$ (otherwise $i\le b$), so there exists a bit position $\beta$ where $i$ has bit~$1$ and $b$ has bit~$0$. In $\pi_\beta$, $i$ lies in the first block while $b$ lies in the second block, and every other live index is strictly greater than $i$, so $\pi_\beta$ exposes~$i$.
+\item Once any positive prize is seen, we follow $W$ by inspecting the smallest live index in $R$ (or stopping according to $W$'s optimal test); any set bit $\beta$ of the smallest live index exposes it in $\pi_\beta$.
+\end{itemize}
+Thus $r = \lceil\log_2 n\rceil$ permutations suffice.
+
+\textbf{(3) Forward-only phases.}
+Every forward-only $r$-phase policy is simulated by a menu of the same $r$ permutations, giving the lower bound $r \ge \lceil\log_2 n\rceil$. For the upper bound $\lceil\log_2 n\rceil + 2$, take the sequence: $(\pi_{\mathrm{nat}},\, \pi_0,\, \pi_1,\, \dots,\, \pi_{r-1},\, \pi_{\mathrm{nat}})$, where $\pi_{\mathrm{nat}} = (S, 1, 2, \dots, m+1)$ and $\pi_0,\dots,\pi_{r-1}$ are ordered from least significant bit to most significant bit. After $S=x_b$: in phase~$\pi_{\mathrm{nat}}$, inspect $1,2,\dots,b-1$ in order. The remaining indices $i\in\{b+1,\dots,m+1\}$ in increasing order fall into consecutive blocks grouped by the \emph{most significant bit} on which $i$ differs from $b$: since $i > b$, that bit is $1$ in $i$ and $0$ in $b$, and its bit index is nondecreasing as $i$ increases! Advancing through $\pi_0,\dots,\pi_{r-1}$ in order therefore exposes every $i>b$ in increasing order (passing immediately through empty phases). Upon any positive prize, advance immediately to the final $\pi_{\mathrm{nat}}$ phase to execute $W$ in increasing index order; after all inspections fail, stop and claim $b$.
+\end{proof}
+
+\begin{corollary}[Lifting to arbitrary \texorpdfstring{$k\ge 2$}{k >= 2} and \texorpdfstring{$1\le h\le k$}{1 <= h <= k}]\label{cor:padding}
+For every fixed $k\ge 2$, $1\le h\le k$, and $m\ge 1$, adding $k-2$ deterministic zero-cost boxes of value $M > \max_{i\le m} H_i$ to the instance of Theorem~\ref{thm:unbounded} yields an $(m+k)$-box instance on which every optimal policy claims all $m+1$ original nonsignal boxes closed with positive probability across its branches, and every optimal menu of global orders requires at least $\lceil\log_2(m+2)\rceil$ permutations.
+\end{corollary}
+\begin{proof}
+Because the $k-2$ padding boxes have zero cost and deterministic value $M$ exceeding every other prize and mean, any policy may inspect them at the root without cost or claim consumption; conversely, front-loading their inspections and replacing any lower selected prizes by omitted padding boxes (preserving $|S_{\mathrm{closed}}|\le \min(2,h)$ on the original boxes) shows that $V_h$ on the padded instance equals $(k-2)M + V_{\min(2,h)}$ on the original instance. Deleting the padding boxes from every permutation in an optimal menu yields a menu for the original instance at budget $\min(2,h)\in\{1,2\}$, preserving the Theorem~\ref{thm:unbounded} lower bounds.
+\end{proof}
+
+\section{Four-Box Minimax Separation for Two Global Orders}
+
+While two global orders suffice for $k=1$~\cite{beyhaghicai2023}, four boxes already separate $O_2$ from $V_2$ at $(k,h)=(2,2)$. Moreover, on three fixed risky boxes $(A,B,C)$ and three fixed signal values, we obtain the exact minimax ratio over all signal probability distributions.
+
+Let $A, B, C$ be independent two-point boxes with parameters:
+\begin{align*}
+A:\;& H_A=16,\; p_A=\frac{3}{10},\; c_A=\frac{3}{2}; &
+B:\;& H_B=29,\; p_B=\frac{1}{2},\; c_B=4; \\
+C:\;& H_C=21,\; p_C=\frac{9}{20},\; c_C=\frac{11}{4}. &&
+\end{align*}
+Let $S$ be a fourth, zero-cost signal box taking values $x\in\{0,15,21\}$ with probabilities $(p_1,p_2,p_3)$. Table~\ref{tab:fourbox-rows} records the exact Bellman values for immediate stopping and for each optimal-continuation first risky inspection at $(A,B,C)$ from state $(x,0)$.
+
+\begin{table}[t]
+\centering
+\caption{Exact action values on $\{A,B,C\}$ at state $(x,0)$ for $(k,h)=(2,2)$. Bold entries indicate the unique row maximum $v_j$.}
+\label{tab:fourbox-rows}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$x$ & Stop & Open $A$ first & Open $B$ first & Open $C$ first & Gap $d_j$ to second-best \\
+\midrule
+$0$ & $479/20$ & $\mathbf{4961/200}$ & $9033/400$ & $596/25$ & $171/200$ \\
+$15$ & $59/2$ & $12167/400$ & $12183/400$ & $\mathbf{1241/40}$ & $227/400$ \\
+$21$ & $71/2$ & $14283/400$ & $\mathbf{14583/400}$ & $1427/40$ & $3/4$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{theorem}\label{thm:fourbox}
+Consider the three risky boxes $(A,B,C)$ above and a free signal box $S$ supported on $\{0,15,21\}$ with arbitrary probability law $p=(p_1,p_2,p_3)$, at $(k,h)=(2,2)$.
+\begin{enumerate}
+\item Exhausting all $6^2=36$ ordered pairs $(\pi,\rho)$ on $(A,B,C)$, the Pareto frontier of loss vectors $\big(v_j - F_{\pi\rho}(\{A,B,C\},(x_j,0))\big)_{j=1}^3$ is
+\[
+(171/200,\, 0,\, 0),\qquad (0,\, 227/400,\, 0),\qquad (0,\, 0,\, 3/4),
+\]
+attained by $(CBA,BAC)$, $(BCA,ACB)$, and $(ABC,CBA)$, respectively.
+\item Over all signal laws $p$, the minimax ratio $O_2 / V_2$ (and likewise for a two-head menu with unlimited switching) equals
+\[
+\min_{p} \frac{O_2(p)}{V_2(p)} \;=\; \frac{509633437}{513515137} \;\approx\; 0.992441,
+\]
+uniquely attained at $p^* = (11350,\, 17100,\, 12939)/41389$, with dual optimal policy mixture placing weights $(112614700,\, 212211000,\, 188689437)/513515137$ on the three Pareto pairs.
+\item At $p=p^*$, the four-box instance has exact root values (all over common denominator $16555600$):
+\[
+V_2 = \frac{513515137}{16555600},\quad O_2 = \frac{509633437}{16555600},\quad O_1 = \frac{505751737}{16555600},\quad V_1 = \frac{505388537}{16555600},
+\]
+and best fixed sample $49585013/1655560$.
+\item Four boxes are minimal for strict $O_2 < V_2$ loss at $(k,h)=(2,2)$; for every $n\le 3$, $O_2 = V_2$. Conversely, padding with $k-2$ deterministic zero-cost boxes of value $30$ yields a strict $O_2 < V_h$ gap for every $k\ge 2$ and $h\ge 2$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+At any signal law $p$, front-loading the free box $S$ and deleting $S$ from any global permutations reduces $O_2(p)$ (and two-head menus on the 4 boxes) to the best pair on $\{A,B,C\}$ weighted by $p$, since $V_2$ inspects $S$ first and achieves $\sum_j p_j v_j$. Enumerating the $36$ pairs on $\{A,B,C\}$ confirms the three Pareto loss vectors in Table~\ref{tab:fourbox-rows}, where $d = (171/200, 227/400, 3/4)$ equals the vector of gaps between the best and second-best actions in each row (since a two-head menu exposes at most two heads on $\{A,B,C\}$, it misses at least one row's unique optimal first action, forcing loss at least $d_j$ on that row; thus the same Pareto frontier holds for two-head menus with unlimited switching).
+
+Write $v = (4961/200, 1241/40, 14583/400)$. For any $p$, the best pair's expected loss is $\min_j p_j d_j$, and the relative loss $1 - O_2(p)/V_2(p)$ is $\frac{\min_j p_j d_j}{\sum_j p_j v_j}$. Setting $z_j = p_j / \sum_i p_i v_i$, maximizing this relative loss is the linear program
+\[
+\max\; t \quad\text{s.t.}\quad z_j d_j \ge t\;\; (\forall j),\quad z_j \ge 0,\quad \sum_{j=1}^3 z_j v_j = 1.
+\]
+Summing $(v_j/d_j) (z_j d_j) \ge (v_j/d_j) t$ yields $t \le \big(\sum_{j=1}^3 v_j/d_j\big)^{-1}$, with equality if and only if $z_j d_j = t$ for all $j$, i.e., $p^*_j \propto 1/d_j$, which gives $p^* = (11350, 17100, 12939)/41389$ and minimax ratio $1 - \big(\sum_j v_j/d_j\big)^{-1} = 509633437/513515137$. Dualizing, mixing the three Pareto pairs with weights $w_j = (v_j/d_j)/\sum_i(v_i/d_i)$ incurs expected loss $w_j d_j = v_j / \sum_i(v_i/d_i)$ on row~$j$, equalizing the relative loss on every pure signal outcome and any mixture $p$. Exhausting all $24$ permutations and $576$ pairs at the 4-box root verifies the exact root numerators in part~(3).
+
+For minimality ($n\le 3$), fix an optimal root action on any 3-box instance. If it stops, $O_2=V_2$. If it opens box~$i_1$ first, let $\pi=(i_1,i_2,i_3)$ and $\rho=(i_1,i_3,i_2)$ be two permutations starting with $i_1$ and placing the remaining two boxes in opposite orders; after opening $i_1$, switching immediately to $\rho$ when $i_3$ is preferred and staying on $\pi$ when $i_2$ is preferred achieves the optimal continuation, since at most one inspection remains afterward and stopping is always available. Finally, adding $k-2$ deterministic zero-cost boxes of value $30$ (exceeding $29 = \max\{H_A, H_B, H_C, 21\}$) adds $30(k-2)$ to both $O_2$ and $V_h$ ($h\ge 2$), preserving the strict gap.
+\end{proof}
+
+\section{Sharp Closed-Claim Budget and Fixed-Reserve Constants}
+
+We now establish exact worst-case constants for reducing the closed-claim budget~$h$ and for predesignating fixed closed reserves.
+
+\begin{theorem}[Closed-claim budget theorem]\label{thm:budget}
+For all integers $0\le r\le h\le k$ with $h>0$, writing $\mu_{(j)}$ for the $j$-th largest prior mean (zero-padded to length $k$), every instance satisfies
+\[
+V_h - V_r \;\le\; \sum_{j=r+1}^h \mu_{(j)} \qquad\text{and}\qquad \inf_{\text{instances},\, V_h > 0} \frac{V_r}{V_h} \;=\; \frac{r}{h}.
+\]
+In particular, at $(k,h)=(2,2)$, the worst-case ratio of the one-claim optimum $V_1$ (BHL26 Theorem~4.10) to $V_2$ is exactly $1/2$.
+\end{theorem}
+\begin{proof}
+Run an optimal $V_h$ decision tree from the root. At every stopping leaf with observed prizes $O$ and chosen closed set $C$ ($|C|\le h$), replace $C$ by the $r$ boxes in $C$ with the largest means (keeping all of $C$ if $|C|\le r$). This produces a valid budget-$r$ policy incurring identical inspection costs and selecting identical opened prizes, while dropping at most $h-r$ unopened boxes whose conditional expected values are bounded by the $(r+1)$-th through $h$-th largest means in $[n]$. Thus $V_h - V_r \le \sum_{j=r+1}^h \mu_{(j)}$.
+
+Since immediate stopping with the $h$ largest means gives $V_h \ge \sum_{j=1}^h \mu_{(j)}$, and $\sum_{j=r+1}^h \mu_{(j)} \le \frac{h-r}{h}\sum_{j=1}^h \mu_{(j)}$ by monotonicity of $\mu_{(1)}\ge\dots\ge\mu_{(h)}$, we obtain
+\[
+V_r \;\ge\; V_h - \frac{h-r}{h} V_h \;=\; \frac{r}{h} V_h.
+\]
+Equality is attained by $k$ deterministic boxes of prize $1$ and cost $2$ (every budget $b\le k$ has value $b$). If costs strictly below means are required, cost $1-\delta$ gives value $b + (k-b)\delta$, tending to $r/h$ as $\delta\downarrow 0$.
+\end{proof}
+
+\begin{theorem}[Predesignated reserve theorem]\label{thm:reserve}
+For all integers $1\le r\le h/2$ with $h\le k$, there exists a fixed subset $R\subseteq [n]$ of size at most $r$ such that permanently reserving $R$ closed-only and inspecting $[n]\setminus R$ in a single obligatory Weitzman reservation order achieves expected net utility at least $(r/h) V_h$. Moreover, $r/h$ is the sharp worst-case ratio for predesignated $r$-reserve policies (including $1/2$ for a single predesignated backup at $h=2$).
+\end{theorem}
+\begin{proof}
+Fix an optimal $V_h$ policy on the instance, and on each realization let $O$ and $C$ denote its sets of opened and unopened \emph{selected} boxes ($|C|\le h$, $|O|+|C|\le k$). For each box~$i$, let $\sigma_i$ be its reservation value and let $Z_i = \max(0, \min(v_i, \sigma_i))$ be the nonnegative part of its capped prize. We first claim the upper bound
+\begin{equation}\label{eq:reserve-upper}
+V_h \;\le\; \E\Big[\sum_{i\in O} Z_i + \sum_{i\in C} \mu_i\Big].
+\end{equation}
+Indeed, for each box~$i$, let $I_i\in\{0,1\}$ indicate whether the policy inspects~$i$ and $S_i\in\{0,1\}$ indicate whether~$i$ is in~$O$ (so $S_i\le I_i$). Because the decision to inspect~$i$ is independent of~$v_i$, $\E[I_i c_i] = \E[I_i \pos{v_i - \sigma_i}] \ge \E[S_i \pos{v_i - \sigma_i}]$. Subtracting this from $\E[\sum_{i\in O} v_i + \sum_{i\in C}\mu_i]$ gives at most $\E[\sum_{i\in O}(v_i - \pos{v_i - \sigma_i}) + \sum_{i\in C}\mu_i] = \E[\sum_{i\in O}\min(v_i,\sigma_i) + \sum_{i\in C}\mu_i] \le \E[\sum_{i\in O} Z_i + \sum_{i\in C}\mu_i]$.
+
+Now pad the instance with zero-value, zero-cost dummy boxes if $n < h$, and let $B_s$ denote the indices of the $s$ largest means in $[n]$ under a fixed tie-breaking order. Choose a uniformly random $r$-element subset $R\subseteq B_h$ independently of all box outcomes. For fixed~$R$, reserving $R$ closed-only as outside options and running the obligatory Weitzman order on $[n]\setminus R$ achieves expected net utility equal to
+\[
+\E\Big[\sum T_k\big(\{\mu_i : i\in R\} \cup \{Z_i : i\notin R\}\big)\Big]
+\]
+by \eqref{eq:weitzman} (since $Z_i = \min(v_i, \sigma_i)$ whenever $\sigma_i\ge 0$, and negative-$\sigma_i$ boxes are never opened by Weitzman's order). On any realization with selected sets $(O,C)$ and $s = |C|\le h$, the sets $O\setminus R$ and $R\cap B_s$ are disjoint and their total cardinality is $|O\setminus R| + |R\cap B_s| \le |O| + |B_s| = |O| + s \le k$. Hence their values are a feasible sub-selection for the top-$k$ sum:
+\[
+\sum T_k\big(\{\mu_i : i\in R\} \cup \{Z_i : i\notin R\}\big) \;\ge\; \sum_{i\in O\setminus R} Z_i + \sum_{i\in R\cap B_s} \mu_i.
+\]
+Taking expectation over the uniform $r$-subset $R\subseteq B_h$: each $i\in O$ avoids $R$ with probability at least $1 - r/h$ (exactly $1-r/h$ if $i\in B_h$, and $1$ otherwise), while each $i\in B_s\subseteq B_h$ belongs to $R$ with probability $r/h$. Since $r\le h/2$, we have $1 - r/h \ge r/h$, and by definition of $B_s$, $\sum_{i\in B_s}\mu_i \ge \sum_{i\in C}\mu_i$. Therefore the expected utility over~$R$ is at least
+\[
+\Big(1 - \frac{r}{h}\Big)\E\Big[\sum_{i\in O} Z_i\Big] + \frac{r}{h}\E\Big[\sum_{i\in B_s} \mu_i\Big] \;\ge\; \frac{r}{h}\, \E\Big[\sum_{i\in O} Z_i + \sum_{i\in C}\mu_i\Big] \;\ge\; \frac{r}{h} V_h.
+\]
+By averaging, some deterministic subset $R\subseteq B_h$ of size $r$ (removing any dummy boxes) achieves at least $(r/h) V_h$. Tightness follows from the same $k$ unit boxes of cost~$2$ as in Theorem~\ref{thm:budget}, where every $r$-reserve policy achieves at most $r$.
+\end{proof}
+
+\section{Fixed Samples, Single Orders, and Committing Policies}
+
+\begin{theorem}[Fixed nonadaptive inspection set]\label{thm:fixed-sample}
+For every $k\ge 1$ and $0\le h\le k$, the infimum over positive-optimum instances of the ratio between the best ex~ante fixed (possibly randomized) inspection set with adaptive final selection and $V_h$ is~$0$.
+\end{theorem}
+\begin{proof}
+Fix $s\ge \max(2, 2k+2)$ and set $n = s^2$, $p = 1/n = 1/s^2$, $\delta = 1/s$, and $c = p(1-\delta)$. Take $n$ i.i.d.\ Bernoulli($p$) boxes paying $1$ with probability $p$ and $0$ otherwise, each with cost~$c$. Notice $p - c = p\delta > 0$.
+
+First, an adaptive policy with $h=0$ (valid for all $h\ge 0$) inspects boxes one by one until either $k$ successes are observed or all $n$ boxes are opened. Let $I_t\in\{0,1\}$ indicate whether box~$t$ is inspected, $Y_t\in\{0,1\}$ be its prize, $N=\sum_{t=1}^n I_t$, and $X=\sum_{t=1}^n Y_t\sim\Bin(n,p)$. Because $I_t$ is measurable before observing $Y_t$, $\E[I_t Y_t] = p\,\E[I_t]$ and hence $\E\big[\sum_{t=1}^n I_t Y_t\big] = p\,\E[N]$. On every realization, if $X\ge k$ the policy collects $k$ successes, whereas if $X<k$ it opens all $n$ boxes and collects all $X$ successes; thus $\sum_{t=1}^n I_t Y_t = \min(X,k)$ identically. Subtracting $c\,\E[N]$ yields
+\[
+V_h \;\ge\; (p - c)\E[N] \;=\; \frac{p-c}{p}\,\E[\min(X,k)] \;=\; \delta\,\E[\min(X,k)].
+\]
+For $X\sim\Bin(n,1/n)$ and $k\ge 1$, $\E[\min(X,k)] \ge \Prob(X\ge 1) = 1 - (1-1/n)^n \ge 1 - e^{-1}$. Hence $V_h \ge (1 - e^{-1})\delta > 0$.
+
+Now consider any fixed inspection set $M\subseteq [n]$ of size $m = |M|$, and let $B\sim\Bin(m,p)$ be the number of successes in~$M$. Its expected utility is at most
+\[
+U(m) \;:=\; \E[\min(B, k)] + hp - mc \;=\; \E[B] - \E[\pos{B-k}] + hp - mp(1-\delta) \;=\; hp + \delta\lambda - \E[\pos{B-k}],
+\]
+where $\lambda = mp \le np = 1$. Fix any $\eta\in (0,1)$.
+\begin{itemize}
+\item If $\lambda \ge \eta$, then $m = \lambda s^2 \ge \eta s^2$. For all $s$ sufficiently large that $\eta s^2 \ge 2(k+1)$, we have $m \ge 2(k+1)$, so $\binom{m}{k+1} \ge \frac{(m/2)^{k+1}}{(k+1)!}$ and $(1-p)^{m-k-1} \ge (1-1/n)^n \ge 1/4$ (since $n\ge 4$). Hence
+\[
+\E[\pos{B-k}] \;\ge\; \Prob(B=k+1) \;=\; \binom{m}{k+1} p^{k+1}(1-p)^{m-k-1} \;\ge\; \frac{(\lambda/2)^{k+1}}{4(k+1)!} \;\ge\; \frac{(\eta/2)^{k+1}}{4(k+1)!}.
+\]
+Because $hp + \delta\lambda \le k/s^2 + 1/s \to 0$ as $s\to\infty$, every sample of size $\lambda \ge \eta$ has strictly negative utility for all sufficiently large~$s$.
+\item If $\lambda < \eta$, then $U(m) \le kp + \delta\eta$.
+\end{itemize}
+For sufficiently large~$s$, any deterministic or randomized fixed sample therefore earns at most $kp + \delta\eta$, so its ratio to $V_h$ is at most $\frac{k/s + \eta}{1 - e^{-1}}$. Taking $s\to\infty$ and then $\eta\downarrow 0$ drives the ratio to~$0$.
+\end{proof}
+
+Our Python verifier also checks the finite instance $s=3, n=9, k=h=2$, where the best fixed sample ($m=7$) earns $15538424/43046721$ against $V_2 = 153422726/387420489$ (ratio $69922908/76711363 \approx 0.9115$).
+
+\begin{proposition}[Universal lower bounds for orders and committing policies]\label{prop:lower}
+For $k=h=2$, committing policies, $O_1$, and $O_2$ all achieve at least $(1 - 2e^{-2}) V_2 \approx 0.729329 V_2$. For arbitrary $0\le h\le k$, both $O_1$ and $O_2$ achieve at least $V_h / 2$.
+\end{proposition}
+\begin{proof}
+For $h=k$, BHL26 Lemma~3.33 proves that a randomized committing policy achieves at least $(1 - e^{-k}k^k/k!) V_k$, which equals $1 - 2e^{-2}$ at $k=2$. Fix a deterministic designation $(I,C)$ achieving at least the average. Its closed-only boxes $C$ supply outside means $\{\mu_i : i\in C\}$, and on $I$ the optimal obligatory-inspection policy uses Weitzman's reservation order with adaptive stopping. Extending this reservation order on $I$ by appending the boxes of $C$ in any order produces an admissible $O_1$ (and hence $O_2$) policy of identical value.
+
+For general $0\le h\le k$, dropping all terminal closed rewards from an optimal $V_h$ tree gives a feasible obligatory-inspection policy of value at most $W$, while the dropped rewards contribute at most $M_h = \sum_{j=1}^h \mu_{(j)}$ in conditional expectation; hence $V_h \le W + M_h$. Both $W$ (via Weitzman's reservation order) and $M_h$ (via immediate stopping) are attainable by $O_1$, so $O_2 \ge O_1 \ge \max(W, M_h) \ge V_h/2$.
+\end{proof}
+
+\begin{proposition}[Upper bounds for \texorpdfstring{$O_1$}{O1} and committing policies at \texorpdfstring{$(2,2)$}{(2,2)}]\label{prop:upper}
+At $(k,h)=(2,2)$:
+\begin{enumerate}
+\item For rational $0<p<1/8$, taking a free deterministic unit box, a free equiprobable signal $x\in\{0,1\}$, box~$A$ paying $5/(8p)$ with probability~$p$ at cost $1/2$, and box~$B$ paying $1$ with probability $1/2$ at cost $1/8$ gives $V_2 = 31/16 - 3p/4$ and $O_1 = 15/8 - p/4$, so $O_1/V_2 \to 30/31$ as $p\downarrow 0$ (at $p=1/100$, $O_1/V_2 = 749/772$).
+\item Omitting $B$ and letting $A$ pay $1/p$ with probability $0<p<1/2$ at cost $1/2$ gives $V_2 = 9/4 - p/2$ and best committing utility $2$, so committing$/V_2 \to 8/9$ as $p\downarrow 0$ (at $p=1/100$, ratio $400/449$).
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+In part~(1), the free deterministic unit box can be included in one slot without loss since only $A$ can exceed $1$, leaving one slot with outside value $x\in\{0,1\}$. Moving both free boxes to the front leaves two orders on $\{A,B\}$. At $x=0$ (with the unit box securing $1$ in the first slot), opening $B$ first incurs cost $1/8$: after $B=1$ (probability $1/2$), the observed pair $(1,1)$ already sums to $2$, and opening $A$ increases expected net value to $1 + (9/8 - p) = 17/8 - p$; after $B=0$ (probability $1/2$), claiming $A$ closed yields $1 + \mu_A = 13/8$ (beating opening $A$, which yields $1 + 1/8$). Thus opening $B$ first at $x=0$ yields $1 + (3/4 - p/2)$. By contrast, opening $A$ first at $x=0$ gives $-1/2 + p\cdot(5/(8p)) + (1-p)\max(1/2, -1/8 + 1/2) = 5/8 - p/2$, while stopping gives $5/8$. At $x=1$, opening $A$ first gives $-1/2 + 5/8 + (1-p)\cdot 1 = 9/8 - p$, whereas inspecting $B$ yields at most $1$ and stopping yields $1$. Adding the unit anchor ($+1$) and averaging over $x\in\{0,1\}$ gives $V_2 = 1 + \frac{1}{2}(3/4 - p/2) + \frac{1}{2}(9/8 - p) = 31/16 - 3p/4$. A single order starting with $B$ earns $1 + \frac{1}{2}(3/4 - p/2) + \frac{1}{2}(1) = 15/8 - p/4$, whereas starting with $A$ earns at most $1 + \frac{1}{2}(5/8 - p/2) + \frac{1}{2}(9/8 - p) = 15/8 - 3p/4$.
+
+In part~(2), with the unit anchor included ($+1$), after $x=0$ claiming $A$ closed yields $\mu_A = 1$ (vs opening $A$: $-1/2 + 1 = 1/2$), while after $x=1$ inspecting $A$ yields $-1/2 + p(1/p) + (1-p)\cdot 1 = 3/2 - p > 1$. Hence $V_2 = 1 + \frac{1}{2}(1) + \frac{1}{2}(3/2 - p) = 9/4 - p/2$. Free inspection of the deterministic unit and signal boxes dominates withholding them in $C$: designating $A\in C$ earns $1 + 1 = 2$, while designating $A\in I$ earns at most $1 + \frac{1}{2}(1/2) + \frac{1}{2}(3/2 - p) = 2 - p/2$.
+\end{proof}
+
+\section{Complexity Remarks and Open Questions}
+
+BHL26 Section~5 asks whether the decision problem $V_h \ge B$ for $k\ge 2$ belongs to $\mathrm{NP}$, even when $h=1$, and asks for its exact complexity. We record the deterministic complexity bounds implied by standard reductions and Bellman evaluation.
+
+\begin{proposition}[Complexity bounds for \texorpdfstring{$k\ge 2$}{k >= 2}]\label{prop:complexity}
+For every fixed $k\ge 2$ and $1\le h\le k$:
+\begin{enumerate}
+\item Deciding whether $V_h \ge B$ on binary-encoded rational instances is $\mathrm{NP}$-hard (under both many-one reductions from single-selection threshold PNOI and polynomial-time Turing reductions from the optimizer hardness of Fu, Li, and Liu~\cite[Theorem~3.2]{fuliliu2023}).
+\item Deciding whether $V_h \ge B$ belongs to $\mathrm{PSPACE}$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+For $\mathrm{NP}$-hardness, add $k-1$ zero-cost deterministic boxes of value $M$ exceeding all input prizes, and shift the threshold $B$ to $B + (k-1)M$. By the same exchange argument as Corollary~\ref{cor:padding}, the $k-1$ free boxes occupy $k-1$ slots and the remaining slot simulates the single-selection ($k=1, h=1$) problem with $V_h = (k-1)M + V_{1,1}$, giving a polynomial-time many-one reduction from $k=1$ threshold PNOI (which is $\mathrm{NP}$-hard by Fu, Li, and Liu~\cite{fuliliu2023} and Beyhaghi--Cai~\cite{beyhaghicai2023}). Starting directly from Fu--Li--Liu Theorem~3.2 (hardness of computing an optimal normal order on their three-point instances), binary search on the common-denominator grid below recovers exact subinstance values via a threshold oracle and reconstructs the optimal zero-branch sequence in polynomial time.
+
+For $\mathrm{PSPACE}$ membership, evaluate the unrestricted Bellman recurrence depth-first with recursion depth at most $n$, storing only the current state $(U,a)$ and running sums at each level. To bound bit length, sample all $n$ boxes upfront; every complete outcome probability is a product of at most $n$ input probabilities (common denominator bounded by the product of all input probability denominators), and each outcome's net payoff is a sum of at most $k$ input prizes/means minus at most $n$ costs (common denominator bounded by the $\mathrm{lcm}$ of input prize, mean, and cost denominators). Every deterministic-policy value is therefore an integer multiple of a fixed inverse denominator of polynomial bit length.
+\end{proof}
+
+\begin{remark}[Why constant-size menus fail as an $\mathrm{NP}$ certificate]
+For fixed $r$ and $k$, a guessed menu of $r$ global permutations has a polynomial-time exact verifier: at every reachable state, the opened set $O$ is a union of $r$ prefixes of the permutations (at most $(n+1)^r$ possibilities), and the top-$k$ observed vector $a$ takes at most $(1+\sum_i |\supp(v_i)|)^k$ values, allowing bottom-up Bellman maximization over stopping and the $\le r$ live heads. Thus, if a constant-size menu always attained $V_h$, $V_h \ge B$ would immediately lie in $\mathrm{NP}$. Theorem~\ref{thm:unbounded} rules out this certificate mechanism for every $k\ge 2$ and $1\le h\le k$ (the instance of Theorem~\ref{thm:unbounded} itself has an optimal binary menu of short description, so it yields no computational hardness beyond Proposition~\ref{prop:complexity}).
+\end{remark}
+
+Three crisp open questions remain:
+\begin{enumerate}
+\item Determine the exact global worst-case infima of $O_1/V_2$ and $O_2/V_2$ at $(k,h)=(2,2)$ (currently narrowed to $[1-2e^{-2}, 30/31]$ and $[1-2e^{-2}, 509633437/513515137]$, respectively), and determine whether the $8/9$ committing upper bound is tight at $(2,2)$.
+\item Settle whether the exact decision problem $V_h \ge B$ belongs to $\mathrm{NP}$ for $k\ge 2$ (even for $h=1$).
+\item Resolve whether an FPTAS exists for $k=1$ (Fu, Li, and Liu~\cite[Section~5]{fuliliu2023}) or for $k\ge 2$.
+\end{enumerate}
+
+\appendix
+\section{Finite Certificates and Verification Summary}
+
+All rational arithmetic in the paper is independently reproduced by the standard-library Python verifier \texttt{scripts/verify.py} (exact match against \texttt{scripts/results.txt}) and formalized end-to-end in Lean~4 (\texttt{lean/EndToEnd.lean}). Table~\ref{tab:family-certs} summarizes the checked members $m\in\{1,3,4,6\}$ of the Theorem~\ref{thm:unbounded} family. For $m=3$, an exhaustive check over all $(4!)^2 = 576$ two-head menus with unlimited switching confirms a strict gap below $V_2$: the best two-head menu achieves $140893/56100$, missing $V_2 = 986267/392700$ by $4/98175$.
+
+\begin{table}[h]
+\centering
+\caption{Exact root values and order counts verified on the Theorem~\ref{thm:unbounded} family.}
+\label{tab:family-certs}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$m$ & $n=m+2$ & $\lceil\log_2 n\rceil$ & Binary menu & Forward phases & Exact root $V_1 = V_2$ \\
+\midrule
+$1$ & $3$ & $2$ & $2$ & $4$ & $6397/2720$ \\
+$3$ & $5$ & $3$ & $3$ & $5$ & $986267/392700$ \\
+$4$ & $6$ & $3$ & $3$ & $5$ & $5297731/2036265$ \\
+$6$ & $8$ & $3$ & $3$ & $5$ & $269115508477/96822367425$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

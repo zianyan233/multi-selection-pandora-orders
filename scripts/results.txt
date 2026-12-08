@@ -1,0 +1,64 @@
+[v1 cross-checks]
+Ex 4.3 x = 0 stop/open = 11/5 569/250 1053/500 523/250
+Ex 4.3 x = 1 stop/open = 11/5 639/250 322/125 257/100
+Ex 4.3 x = 99/20 stop/open = 123/20 32421/5000 4059/625 1627/250
+Ex 4.5 x = 2/5, h = 1 value = 135259/25000
+Ex 4.5 x = 2/5, h = 2 value = 541223/100000
+[four boxes and the signal-law LP]
+x = 0 stop/open = 479/20 4961/200 9033/400 596/25
+x = 15 stop/open = 59/2 12167/400 12183/400 1241/40
+x = 21 stop/open = 71/2 14283/400 14583/400 1427/40
+undominated loss = 0 0 3/4
+undominated loss = 0 227/400 0
+undominated loss = 171/200 0 0
+primal signal law = 11350/41389 17100/41389 12939/41389
+dual mixture over sacrificed rows = 112614700/513515137 212211000/513515137 188689437/513515137
+finite-family minimax ratio = 509633437/513515137
+root stop/open: 2256719/82778 505478137/16555600 499543287/16555600 50508413/1655560 513515137/16555600
+OPT = 513515137/16555600
+one order = 505751737/16555600 ratio = 505751737/513515137
+two orders = 509633437/16555600 ratio = 509633437/513515137
+best fixed sample = 49585013/1655560
+one closed claim = 505388537/16555600
+two heads, unlimited switches = 509633437/16555600
+[sharp closed-claim budget constants]
+k = 2 h = 2 values for budgets 0..h = 0 1 2
+k = 4 h = 3 values for budgets 0..h = 0 1 2 3
+k = 5 h = 5 values for budgets 0..h = 0 1 2 3 4 5
+Ex 4.3 fixed reserves (descending mean) = 101/50 501/250 full OPT = 569/250
+[one order and committing policies, p = 1/100]
+one-order example: OPT = 193/100 one = 749/400 ratio = 749/772
+committing example: OPT = 449/200 committing = 2 ratio = 400/449
+[fixed sample, iid Bernoulli example]
+n = 9 cap = 2 best sample size = 7 value = 15538424/43046721 OPT = 153422726/387420489 ratio = 69922908/76711363
+[unbounded family, m = 1]
+x = 7/4 W = 677/340 premium = 321/1360 forced closed = 1 optimal zero paths = 1
+x = 2 W = 381/170 premium = 4/17 forced closed = 2 optimal zero paths = 1
+root (both budgets) = 6397/2720 unique first = signal
+binary menu size = 2 forward phases = 4 both achieve OPT
+[unbounded family, m = 3]
+x = 15/8 W = 309481/130900 premium = 976/4675 forced closed = 1 optimal zero paths = 1
+x = 7/4 W = 879803/392700 premium = 6848/32725 forced closed = 2 optimal zero paths = 1
+x = 13/8 W = 831163/392700 premium = 20624/98175 forced closed = 3 optimal zero paths = 2
+x = 2 W = 977083/392700 premium = 4096/19635 forced closed = 4 optimal zero paths = 4
+root (both budgets) = 986267/392700 unique first = signal
+binary menu size = 3 forward phases = 5 both achieve OPT
+best two-head menu with unlimited switches = 140893/56100
+[unbounded family, m = 4]
+x = 19/10 W = 463321/185115 premium = 26680/135751 forced closed = 1 optimal zero paths = 1
+x = 9/5 W = 1632177/678755 premium = 26720/135751 forced closed = 2 optimal zero paths = 1
+x = 17/10 W = 670933/290895 premium = 280/1419 forced closed = 3 optimal zero paths = 2
+x = 8/5 W = 4496531/2036265 premium = 3840/19393 forced closed = 4 optimal zero paths = 4
+x = 2 W = 5296531/2036265 premium = 80000/407253 forced closed = 5 optimal zero paths = 8
+root (both budgets) = 5297731/2036265 unique first = signal
+binary menu size = 3 forward phases = 5 both achieve OPT
+[unbounded family, m = 6]
+x = 27/14 W = 3051096523/1112900775 premium = 803355392/4610588925 forced closed = 1 optimal zero paths = 1
+x = 13/7 W = 8349013091/3123302175 premium = 267990016/1536862975 forced closed = 2 optimal zero paths = 1
+x = 25/14 W = 252193414141/96822367425 premium = 2414983424/13831766775 forced closed = 3 optimal zero paths = 2
+x = 12/7 W = 81855807487/32274122475 premium = 806428672/4610588925 forced closed = 4 optimal zero paths = 4
+x = 23/14 W = 4049854759/1641057075 premium = 161654528/922117785 forced closed = 5 optimal zero paths = 8
+x = 11/7 W = 232315439101/96822367425 premium = 2431579136/13831766775 forced closed = 6 optimal zero paths = 16
+x = 2 W = 14319546799/5095914075 premium = 481890304/2766353355 forced closed = 7 optimal zero paths = 32
+root (both budgets) = 269115508477/96822367425 unique first = signal
+binary menu size = 3 forward phases = 5 both achieve OPT
