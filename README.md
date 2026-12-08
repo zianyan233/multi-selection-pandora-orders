@@ -1,6 +1,6 @@
 # Unbounded Backup Identities and Logarithmic Inspection Menus in Multi-Selection Pandora Search
 
-![Zenodo DOI pending](https://img.shields.io/badge/Zenodo-DOI%20pending-lightgrey)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24963619.svg)](https://doi.org/10.5281/zenodo.24963619)
 
 Accompanying manuscript, exact rational verification suite, and Lean 4 formalization for multi-selection Pandora's box with nonobligatory inspection, building on Beyhaghi, Han, and Luqman (`arXiv:2612.07825v1`), Beyhaghi and Cai (STOC 2023), and Fu, Li, and Liu (SODA 2023).
 
